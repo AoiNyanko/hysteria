@@ -232,6 +232,12 @@ func (r *standardResolver) resolve(reqAddr *AddrEx) {
 		IPv4: result4.ip,
 		IPv6: result6.ip,
 	}
+	if result4.ip != nil {
+		reqAddr.ResolveInfo.IPv4s = []net.IP{result4.ip}
+	}
+	if result6.ip != nil {
+		reqAddr.ResolveInfo.IPv6s = []net.IP{result6.ip}
+	}
 	if result4.err != nil {
 		reqAddr.ResolveInfo.Err = result4.err
 	} else if result6.err != nil {

@@ -46,30 +46,25 @@ func (r *dohResolver) resolve(reqAddr *AddrEx) {
 		return
 	}
 	type lookupResult struct {
-		ip  net.IP
+		ips []net.IP
 		err error
 	}
 	ch4, ch6 := make(chan lookupResult, 1), make(chan lookupResult, 1)
 	go func() {
 		ips, err := r.Resolver.LookupA(reqAddr.Host)
-		var ip net.IP
-		if err == nil && len(ips) > 0 {
-			ip = ips[0]
-		}
-		ch4 <- lookupResult{ip, err}
+		ch4 <- lookupResult{ips, err}
 	}()
 	go func() {
 		ips, err := r.Resolver.LookupAAAA(reqAddr.Host)
-		var ip net.IP
-		if err == nil && len(ips) > 0 {
-			ip = ips[0]
-		}
-		ch6 <- lookupResult{ip, err}
+		ch6 <- lookupResult{ips, err}
 	}()
 	result4, result6 := <-ch4, <-ch6
-	reqAddr.ResolveInfo = &ResolveInfo{
-		IPv4: result4.ip,
-		IPv6: result6.ip,
+	reqAddr.ResolveInfo = &ResolveInfo{IPv4s: result4.ips, IPv6s: result6.ips}
+	if len(result4.ips) > 0 {
+		reqAddr.ResolveInfo.IPv4 = result4.ips[0]
+	}
+	if len(result6.ips) > 0 {
+		reqAddr.ResolveInfo.IPv6 = result6.ips[0]
 	}
 	if result4.err != nil {
 		reqAddr.ResolveInfo.Err = result4.err

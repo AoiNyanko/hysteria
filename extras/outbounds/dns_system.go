@@ -26,7 +26,13 @@ func (r *systemResolver) resolve(reqAddr *AddrEx) {
 		return
 	}
 	info := &ResolveInfo{}
-	info.IPv4, info.IPv6 = splitIPv4IPv6(ips)
+	info.IPv4s, info.IPv6s = splitIPv4IPv6All(ips)
+	if len(info.IPv4s) > 0 {
+		info.IPv4 = info.IPv4s[0]
+	}
+	if len(info.IPv6s) > 0 {
+		info.IPv6 = info.IPv6s[0]
+	}
 	reqAddr.ResolveInfo = info
 }
 

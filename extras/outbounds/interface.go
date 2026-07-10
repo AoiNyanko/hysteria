@@ -59,7 +59,12 @@ func (a *AddrEx) String() string {
 type ResolveInfo struct {
 	IPv4 net.IP
 	IPv6 net.IP
-	Err  error
+	// IPv4s and IPv6s preserve all addresses returned by DNS. IPv4 and IPv6
+	// remain populated with the first address for compatibility with existing
+	// outbound and ACL implementations.
+	IPv4s []net.IP
+	IPv6s []net.IP
+	Err   error
 }
 
 var _ server.Outbound = (*PluggableOutboundAdapter)(nil)
